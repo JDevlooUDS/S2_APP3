@@ -1,0 +1,203 @@
+#ifndef VECTEUR_H
+#define VECTEUR_H
+#include <iostream>
+using namespace std;
+
+template < typename T >
+class Vecteur {
+
+public:
+	Vecteur();
+	~Vecteur();
+	int getCapacite();
+	int getTaille();
+	void reinitialiser();
+	bool estVide();
+	bool ajouter(T* obj);
+	T* retirer(int index);
+	T* obtenir(int index);
+	T* obtenirCourant();
+	void definirIndexCourant(int index);
+	int obtenirIndexCourant();
+	void afficher(ostream& s);
+	T*& operator [](int index);
+	void operator++(int);
+	void operator--(int);
+	Vecteur<T>& operator+=(T* obj);
+	//ostream& operator<<(ostream& os, Vecteur<T>& v);
+	//ostream& operator>>(ostream& os, Vecteur<T>& v);
+
+private:
+	void aggrandir();
+
+	int capacite = 1;
+	int taille = 0;
+	int indexCourant = -1;
+	T** list = nullptr;
+	T* courant = nullptr;
+
+};
+
+template <typename T>
+Vecteur<T>::Vecteur() {
+	list = new T * [capacite];
+	list[0] = nullptr;
+}
+
+template <typename T>
+Vecteur<T>::~Vecteur() {
+	/*
+	for (int i = 0; i < capacite; i++) {
+		if (list[i] != nullptr) {
+			delete list[i];
+			list[i] = nullptr;
+		}
+	}
+	delete[] list;
+	list = nullptr;
+	*/
+	delete[] list;
+}
+
+template <typename T>
+int Vecteur<T>::getCapacite() {
+	return capacite;
+}
+
+template <typename T>
+int Vecteur<T>::getTaille() {
+	return taille;
+}
+
+template <typename T>
+bool Vecteur<T>::ajouter(T* obj) {
+	for (int i = 0; i < capacite; i++) {
+		if (list[i] != nullptr && i == (capacite - 1)) aggrandir();
+		else if (list[i] == nullptr) {
+			list[i] = obj;
+			taille++;
+			courant = obj;
+			indexCourant = i;
+			return true;
+		}
+	}
+	return false;
+}
+
+template <typename T>
+T* Vecteur<T>::retirer(int index) {
+	if (index < 0 || index >= capacite) return nullptr;
+	T* obj = list[index];
+	list[index] = nullptr;
+	if (taille > index + 1) {
+		for (int i = index; i < capacite - 1; i++) {
+			list[i] = list[i + 1];
+			list[i + 1] = nullptr;
+		}
+	}
+	taille--;
+	return obj;
+}
+
+template <typename T>
+T* Vecteur<T>::obtenir(int index) {
+	if (index < 0 || index >= capacite) return nullptr;
+	return list[index];
+}
+
+template <typename T>
+void Vecteur<T>::reinitialiser() {
+	delete[] list;
+	list = nullptr;
+	capacite = 1;
+	taille = 0;
+	list = new T*[capacite];
+	list[0] = nullptr;
+}
+
+template <typename T>
+bool Vecteur<T>::estVide() {
+	return getTaille() == 0;
+}
+
+template <typename T>
+void Vecteur<T>::afficher(ostream& s) {
+	for (int i = 0; i < capacite; i++) {
+		if (list[i] != nullptr) list[i]->afficher(s);
+	}
+}
+
+template <typename T>
+void Vecteur<T>::aggrandir() {
+	int newCapacite = capacite * 2;
+	T** newList = new T * [newCapacite];
+
+	for (int i = 0; i < newCapacite; i++) {
+		newList[i] = nullptr;
+	}
+
+	for (int i = 0; i < capacite; i++) {
+		newList[i] = list[i];
+	}
+	delete[] list;
+	capacite = newCapacite;
+	list = newList;
+
+}
+
+template <typename T>
+T*& Vecteur<T>::operator[](int index) {
+	return list[index];
+}
+
+template <typename T>
+void Vecteur<T>::operator++(int) {
+	if (indexCourant == taille - 1) indexCourant = 0;
+	else {
+		indexCourant++;
+	}
+	courant = list[indexCourant];
+}
+
+template <typename T>
+void Vecteur<T>::operator--(int) {
+	if (indexCourant == 0) indexCourant = taille - 1;
+	else {
+		indexCourant--;
+	}
+	courant = list[indexCourant];
+}
+
+template <typename T>
+Vecteur<T>& Vecteur<T>::operator+=(T* obj) {
+	ajouter(obj);
+	return *this;
+}
+
+template <typename T>
+T* Vecteur<T>::obtenirCourant() {
+	return courant;
+}
+
+template <typename T>
+void Vecteur<T>::definirIndexCourant(int index) {
+	indexCourant = index;
+	courant = list[index];
+}
+
+template <typename T>
+int Vecteur<T>::obtenirIndexCourant() {
+	return indexCourant;
+}
+
+template <typename T>
+ostream& operator<<(ostream& os, Vecteur<T>& v) {
+	v.afficher(os);
+	return os;
+}
+
+template <typename T>
+ostream& operator>>(ostream& os, Vecteur<T>& v) {
+	return os;
+}
+#endif
