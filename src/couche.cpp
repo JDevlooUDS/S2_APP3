@@ -71,6 +71,7 @@ bool Couche::estVide() {
 
 void Couche::retirerCourant() {
 	int index = vecteur.obtenirIndexCourant();
+	if (index == -1) return;
 	Forme* temp = vecteur.obtenirCourant();
 	vecteur.retirer(index);
 	delete temp;

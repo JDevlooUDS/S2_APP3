@@ -24,8 +24,6 @@ public:
 	void operator++(int);
 	void operator--(int);
 	Vecteur<T>& operator+=(T* obj);
-	//ostream& operator<<(ostream& os, Vecteur<T>& v);
-	//ostream& operator>>(ostream& os, Vecteur<T>& v);
 
 private:
 	void aggrandir();
@@ -46,16 +44,6 @@ Vecteur<T>::Vecteur() {
 
 template <typename T>
 Vecteur<T>::~Vecteur() {
-	/*
-	for (int i = 0; i < capacite; i++) {
-		if (list[i] != nullptr) {
-			delete list[i];
-			list[i] = nullptr;
-		}
-	}
-	delete[] list;
-	list = nullptr;
-	*/
 	delete[] list;
 }
 
@@ -89,11 +77,32 @@ T* Vecteur<T>::retirer(int index) {
 	if (index < 0 || index >= capacite) return nullptr;
 	T* obj = list[index];
 	list[index] = nullptr;
-	if (taille > index + 1) {
-		for (int i = index; i < capacite - 1; i++) {
-			list[i] = list[i + 1];
-			list[i + 1] = nullptr;
+	T** temp = new T * [capacite];
+	for (int i = 0; i < capacite; i++) {
+		temp[i] = nullptr;
+	}
+	int j = 0;
+	for (int i = 0; i < capacite; i++) {
+		if (list[i] != nullptr) {
+			temp[j] = list[i];
+			j++;
 		}
+	}
+
+	delete[] list;
+	list = nullptr;
+	list = temp;
+
+	if (list[0] == nullptr) {
+		indexCourant = -1;
+		courant = nullptr;
+	}
+	else if (indexCourant == 0) {
+		courant = list[indexCourant];
+	}
+	else {
+		indexCourant--;
+		courant = list[indexCourant];
 	}
 	taille--;
 	return obj;
@@ -152,6 +161,7 @@ T*& Vecteur<T>::operator[](int index) {
 
 template <typename T>
 void Vecteur<T>::operator++(int) {
+	if (list[0] == nullptr) return;
 	if (indexCourant == taille - 1) indexCourant = 0;
 	else {
 		indexCourant++;
@@ -161,6 +171,7 @@ void Vecteur<T>::operator++(int) {
 
 template <typename T>
 void Vecteur<T>::operator--(int) {
+	if (list[0] == nullptr) return;
 	if (indexCourant == 0) indexCourant = taille - 1;
 	else {
 		indexCourant--;
@@ -181,6 +192,7 @@ T* Vecteur<T>::obtenirCourant() {
 
 template <typename T>
 void Vecteur<T>::definirIndexCourant(int index) {
+	if (list[0] == nullptr) return;
 	indexCourant = index;
 	courant = list[index];
 }
