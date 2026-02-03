@@ -38,12 +38,12 @@ public:
 	void formeDerniere() override;
 	double aire();
 	void afficher();
-	bool coucheActiveEstVide();
 	void mettreAJourInfo();
 	int nombreDeForme();
 private:
 	Vecteur<Couche> couches;
 	ostringstream oss;
+	bool modePile = false;
 };
 
 #endif

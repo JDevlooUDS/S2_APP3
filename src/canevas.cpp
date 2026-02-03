@@ -24,10 +24,12 @@ void Canevas::reinitialiserCanevas()
 }
 
 void Canevas::coucheAjouter() {
+	Couche* temp = couches.obtenirCourant();
+	if (temp != nullptr) temp->changerEtat(INACTIVE);
 	Couche* c = new Couche();
 	couches += c;
+	c->changerEtat(ACTIVE);
 	afficher();
-	mettreAJourInfo();
 }
 
 void Canevas::coucheRetirer() {
@@ -37,41 +39,36 @@ void Canevas::coucheRetirer() {
 	delete temp;
 	temp = nullptr;
 	couchePrecedente();
-	mettreAJourInfo();
 	afficher();
 }
 void Canevas::coucheTranslater(int deltaX, int deltaY) {
 	couches.obtenirCourant()->translater(deltaX, deltaY);
-	mettreAJourInfo();
 	afficher();
 }
 
 void Canevas::ajouterCercle(int x, int y, int r) {
 	Cercle* c = new Cercle(x,y,r);
 	couches.obtenirCourant()->ajouter(c);
-	mettreAJourInfo();
 	afficher();
 }
 
 void Canevas::ajouterRectangle(int x, int y, int l, int h) {
 	Rectangle* r = new Rectangle(x,y,l,h);
 	couches.obtenirCourant()->ajouter(r);
-	mettreAJourInfo();
 	afficher();
 }
 void Canevas::ajouterCarre(int x, int y, int c) {
 	Carre* carre = new Carre(x,y,c);
 	couches.obtenirCourant()->ajouter(carre);
-	mettreAJourInfo();
 	afficher();
 }
 void Canevas::retirerForme() {
 	couches.obtenirCourant()->retirerCourant();
-	mettreAJourInfo();
 	afficher();
 }
 void Canevas::modePileChange(bool mode) {
-	// à implémeté quand je saurais wtf is le mode pile
+	modePile = mode;
+	afficher();
 }
 
 void Canevas::couchePremiere() {
@@ -86,7 +83,6 @@ void Canevas::couchePrecedente() {
 	couches.obtenirCourant()->changerEtat(INACTIVE);
 	couches--;
 	couches.obtenirCourant()->changerEtat(ACTIVE);
-	mettreAJourInfo();
 	afficher();
 }
 void Canevas::coucheSuivante() {
@@ -94,7 +90,6 @@ void Canevas::coucheSuivante() {
 	couches.obtenirCourant()->changerEtat(INACTIVE);
 	couches++;
 	couches.obtenirCourant()->changerEtat(ACTIVE);
-	mettreAJourInfo();
 	afficher();
 }
 void Canevas::coucheDerniere() {
@@ -103,31 +98,26 @@ void Canevas::coucheDerniere() {
 	couches.obtenirCourant()->changerEtat(INACTIVE);
 	couches.definirIndexCourant(index);
 	couches.obtenirCourant()->changerEtat(ACTIVE);
-	mettreAJourInfo();
 	afficher();
 }
 void Canevas::formePremiere() {
 	Couche* couche = couches.obtenirCourant();
 	couche->formePremiere();
-	mettreAJourInfo();
 }
 
 void Canevas::formePrecedente() {
 	Couche* couche = couches.obtenirCourant();
 	couche->formePrecedente();
-	mettreAJourInfo();
 }
 
 void Canevas::formeSuivante() {
 	Couche* couche = couches.obtenirCourant();
 	couche->formeSuivante();
-	mettreAJourInfo();
 }
 
 void Canevas::formeDerniere() {
 	Couche* couche = couches.obtenirCourant();
 	couche->formeDerniere();
-	mettreAJourInfo();
 }
 
 void Canevas::mettreAJourInfo() {
@@ -180,14 +170,17 @@ double Canevas::aire()
 }
 void Canevas::afficher()
 {
-	couches.obtenirCourant()->afficher(oss);
+	if (modePile) {
+		for (int i = couches.getTaille() - 1; i >= 0; i--) {
+			couches[i]->afficher(oss);
+		}
+	}
+	else {
+		for (int i = 0; i < couches.getTaille(); i++) {
+			couches[i]->afficher(oss);
+		}
+	}
 	dessiner(oss.str().c_str());
 	oss.str("");
-}
-
-bool Canevas::coucheActiveEstVide() {
-	for (int i = 0; i < couches.getTaille(); i++) {
-		if (couches[i]->estActive()) return couches[i]->estVide();
-	}
-	return false;
+	mettreAJourInfo();
 }
