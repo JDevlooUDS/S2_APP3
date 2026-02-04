@@ -38,7 +38,10 @@ void Canevas::coucheRetirer() {
 	couches.retirer(index);
 	delete temp;
 	temp = nullptr;
-	couchePrecedente();
+	if (couches.estVide()) {
+		coucheAjouter();
+	}
+	couchePremiere();
 	afficher();
 }
 void Canevas::coucheTranslater(int deltaX, int deltaY) {
@@ -165,13 +168,17 @@ void Canevas::mettreAJourInfo() {
 		info.coordX = couches.obtenirCourant()->obtenirCourant()->getAncrage().x;
 		info.coordY = couches.obtenirCourant()->obtenirCourant()->getAncrage().y;
 		info.aireForme = couches.obtenirCourant()->obtenirCourant()->aire();
-		strncpy(info.informationForme, "UwU", 3);
+		ostringstream os;
+		couches.obtenirCourant()->obtenirCourant()->afficher(os);
+		string s = os.str();
+		if (!s.empty() && s.back() == '\n') s.pop_back();
+		strncpy(info.informationForme, s.c_str(), s.length());
 	}
 	else {
 		info.coordX = 0;
 		info.coordY = 0;
 		info.aireForme = 0;
-		strncpy(info.informationForme, "Aucune forme", 49);
+		strncpy(info.informationForme, "Aucune forme", 12);
 	}
 	setInformations(info);
 
@@ -211,4 +218,110 @@ void Canevas::afficher()
 	dessiner(oss.str().c_str());
 	oss.str("");
 	mettreAJourInfo();
+}
+
+bool Canevas::ouvrirFichier(const char* nom) {
+
+	ifstream file(nom);
+	if (!file.is_open()) return false;
+	reinitialiserCanevas();
+	string line;
+	Vecteur<Couche> temp;
+	Couche* c = nullptr;
+	int indexCount = 0;
+	int activeIndex = 0;
+	while (getline(file, line)) {
+		int count = 0;
+		switch (line[0])
+		{
+		case ('L'): {
+			c = new Couche();
+			if (line[2] == 'a') {
+				c->changerEtat(ACTIVE);
+				activeIndex = indexCount;
+			}
+			else if (line[2] == 'x') c->changerEtat(INACTIVE);
+			temp += c;
+			indexCount++;
+			break;
+		}
+		case ('R'): {
+			string rX = "";
+			string rY = "";
+			string l = "";
+			string h = "";
+			for (int i = 2; i < line.length(); i++) {
+				if (line[i] == ' ') {
+					count++;
+					continue;
+				}
+				if (line[i] == '\n') break;
+				if (count == 0) rX += line[i];
+				else if (count == 1) rY += line[i];
+				else if (count == 2) l += line[i];
+				else h += line[i];
+			}
+			Rectangle* r = new Rectangle(stoi(rX), stoi(rY), stoi(l), stoi(h));
+			c->ajouter(r);
+		}
+				  break;
+		case ('K'): {
+			string kX = "";
+			string kY = "";
+			string cote = "";
+			for (int i = 2; i < line.length(); i++) {
+				if (line[i] == ' ') {
+					count++;
+					continue;
+				}
+				if (line[i] == '\n') break;
+				if (count == 0) kX += line[i];
+				else if (count == 1) kY += line[i];
+				else if (count == 2) cote += line[i];
+			}
+			Carre* k = new Carre(stoi(kX), stoi(kY), stoi(cote));
+			c->ajouter(k);
+		}
+				  break;
+		case ('C'): {
+			string cX = "";
+			string cY = "";
+			string rayon = "";
+			for (int i = 2; i < line.length(); i++) {
+				if (line[i] == ' ') {
+					count++;
+					continue;
+				}
+				if (line[i] == '\n') break;
+				if (count == 0) cX += line[i];
+				else if (count == 1) cY += line[i];
+				else if (count == 2) rayon += line[i];
+			}
+			Cercle* cercle = new Cercle(stoi(cX), stoi(cY), stoi(rayon));
+			c->ajouter(cercle);
+		}
+				  break;
+		default:
+			break;
+		}
+	}
+	for (int i = 0; i < couches.getCapacite(); i++) {
+		if (couches[i] != nullptr) {
+			delete couches[i];
+			couches[i] = nullptr;
+		}
+	}
+	couches = temp;
+	couches.definirIndexCourant(activeIndex);
+	file.close();
+	afficher();
+	return true;
+}
+
+bool Canevas::sauvegarderFichier(const char* nom) {
+	ofstream file(nom);
+	if (!file.is_open()) return false;
+	file << couches;
+	file.close();
+	return true;
 }

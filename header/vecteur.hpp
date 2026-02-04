@@ -24,6 +24,7 @@ public:
 	void operator++(int);
 	void operator--(int);
 	Vecteur<T>& operator+=(T* obj);
+	Vecteur<T>& operator=(Vecteur<T>& other);
 
 private:
 	void aggrandir();
@@ -212,4 +213,24 @@ template <typename T>
 ostream& operator>>(ostream& os, Vecteur<T>& v) {
 	return os;
 }
+
+template <typename T>
+Vecteur<T>& Vecteur<T>::operator=(Vecteur<T>& other) {
+	if (this != &other) {
+		delete[] list;
+		capacite = other.capacite;
+		taille = other.taille;
+		indexCourant = other.indexCourant;
+		courant = other.courant;
+		list = new T * [capacite];
+		for (int i = 0; i < capacite; i++) {
+			list[i] = nullptr;
+		}
+		for (int i = 0; i < taille; i++) {
+			list[i] = other.list[i];
+		}
+	}
+	return *this;
+}
+
 #endif

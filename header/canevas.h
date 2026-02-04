@@ -2,6 +2,7 @@
 #define CANEVAS_H
 
 #include <iostream>
+#include <fstream>
 #include "forme.h"
 #include "carre.h"
 #include "cercle.h"
@@ -17,6 +18,9 @@ class Canevas: public GraphicusGUI
 public:
 	Canevas(const char* nomApp);
 	~Canevas();
+	//Actions de fichiers
+	bool ouvrirFichier(const char* nom) override;
+	bool sauvegarderFichier(const char* nom) override;
 	//Action de canevas, de couches et de formes
 	void reinitialiserCanevas() override;
 	void coucheAjouter() override;
