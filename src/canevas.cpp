@@ -172,6 +172,7 @@ void Canevas::mettreAJourInfo() {
 		couches.obtenirCourant()->obtenirCourant()->afficher(os);
 		string s = os.str();
 		if (!s.empty() && s.back() == '\n') s.pop_back();
+		s += "\0";
 		strncpy(info.informationForme, s.c_str(), s.length());
 	}
 	else {

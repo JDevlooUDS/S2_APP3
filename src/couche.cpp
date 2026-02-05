@@ -7,7 +7,6 @@ Couche::Couche() {
 Couche::~Couche() {}
 
 void Couche::ajouter(Forme* pforme) {
-	//if (etat != ACTIVE) return;
 	vecteur.ajouter(pforme);
 }
 
